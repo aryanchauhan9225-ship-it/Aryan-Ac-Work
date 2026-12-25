@@ -13,6 +13,7 @@
    - `order-logic.js`: price, date and WhatsApp message calculations only
    - `cake.js`: draws the cake as inline SVG
    - `app.js`: connects choices to the screen
+   - `fonts/`: font files and their licences
    - `images/`: photos
    - `tests/`: tests for `order-logic.js` using Node's built-in test runner
 

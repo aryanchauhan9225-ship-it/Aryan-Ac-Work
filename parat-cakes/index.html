@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&family=Mukta:wght@400;600&family=Rozha+One&display=swap">
   <link rel="stylesheet" href="styles.css">
   <title>Cake banayein</title>
   <meta name="description" content="">
 </head>
 <body>
   <header class="top wrap">
-    <span class="brand" data-shop="name"></span>
+    <div>
+      <span class="brand" data-shop="name"></span>
+      <small class="tagline" data-shop="tagline"></small>
+    </div>
     <span class="demo">Demo</span>
   </header>
 
@@ -36,20 +37,24 @@
         <section aria-labelledby="h-layers">
           <div class="head"><h2 id="h-layers">Kitni layers?</h2><span class="tag" data-sample></span></div>
           <div class="grid three" id="layers" role="radiogroup" aria-labelledby="h-layers"></div>
+          <p class="hint" id="layer-hint"></p>
+          <p class="hint alert" id="layer-change" role="status"></p>
         </section>
         <section aria-labelledby="h-toppings">
           <div class="head"><h2 id="h-toppings">Upar kya sajayein?</h2><span class="tag" data-sample></span></div>
           <p class="note" id="topping-note"></p>
           <div class="grid two" id="toppings" role="group" aria-labelledby="h-toppings"></div>
+          <p class="hint alert" id="topping-hint" role="status"></p>
         </section>
         <section>
           <div class="head"><h2><label for="cake-name">Cake par kya likhein?</label></h2></div>
           <input class="field" id="cake-name" type="text" placeholder="Aapka naam" autocomplete="off" aria-describedby="name-count">
           <p class="note count" id="name-count"></p>
         </section>
-        <section aria-labelledby="h-date">
+        <section id="date-section" aria-labelledby="h-date">
           <div class="head"><h2 id="h-date">Kab chahiye?</h2></div>
           <div class="grid four" id="dates" role="radiogroup" aria-labelledby="h-date"></div>
+          <p class="hint alert" id="date-hint" role="alert"></p>
           <label class="other">Apni date chuniye <input class="field" id="other-date" type="date"></label>
         </section>
       </div>
@@ -58,8 +63,10 @@
     <section class="summary" aria-labelledby="h-order">
       <h2 id="h-order">Aapka order</h2>
       <dl id="order-list"></dl>
+      <dl id="price-list" class="breakup"></dl>
       <p class="total"><span>Total</span> <strong data-total></strong> <span class="tag" data-sample></span></p>
       <button class="order wide-only" type="button">WhatsApp par order karo</button>
+      <p class="status wide-only" role="status"></p>
     </section>
 
     <section aria-labelledby="h-photos">
@@ -75,6 +82,7 @@
   </footer>
 
   <div class="bar">
+    <p class="status" role="status"></p>
     <p><strong data-total></strong><span class="tag" data-sample></span></p>
     <button class="order" type="button">WhatsApp par order karo</button>
   </div>
