@@ -19,7 +19,7 @@
 @supports (height: 1dvh) { :root { --stage: 36dvh; } }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { scroll-padding: calc(var(--stage) + 12px) 0 calc(var(--bar) + 12px); }
+html { scroll-padding: calc(var(--stage) + 12px) 0 calc(var(--bar-now, var(--bar)) + 12px); }
 body { margin: 0; background: var(--butter); color: var(--cocoa); font: 400 17px/1.5 Mukta, system-ui, sans-serif; }
 .wrap { max-width: 1180px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
 h1, h2, .brand { font-family: "Rozha One", Georgia, serif; font-weight: 400; line-height: 1.25; }
@@ -52,10 +52,16 @@ section { margin-bottom: 40px; }
 .choice { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 56px; padding: 8px 4px; text-align: center; background: var(--cream); border: 2px solid transparent; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); margin: 0; cursor: pointer; }
 .two .choice { padding: 14px 8px; }
 .choice input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-.choice:has(input:checked) { border-color: var(--jamun); box-shadow: none; }
-.choice:has(input:checked)::after { content: "✓"; position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--jamun); color: var(--cream); font-size: 13px; line-height: 20px; }
+/* The selected border and tick sit on their own layers, so they can fade in. */
+.choice::before { content: ""; position: absolute; inset: -2px; border: 2px solid var(--jamun); border-radius: 14px; opacity: 0; pointer-events: none; }
+.choice:has(input:checked) { box-shadow: none; }
+.choice:has(input:checked)::before, .choice:has(input:checked)::after { opacity: 1; }
+.choice::before, .choice::after { transition: opacity 140ms; }
+.choice::after { content: "✓"; opacity: 0; position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--jamun); color: var(--cream); font-size: 13px; line-height: 20px; }
 .choice:has(input:focus-visible) { outline: 3px solid var(--cocoa); outline-offset: 2px; }
 .choice:has(input:disabled) { border-style: dashed; border-color: var(--line); background: transparent; box-shadow: none; cursor: not-allowed; }
+.choice, .order { transition: transform 100ms; }
+.choice:active:not(:has(input:disabled)), .order:active { transform: scale(.98); }
 .words { display: flex; flex-direction: column; line-height: 1.3; }
 .words strong { font-weight: 600; }
 .words small { font-size: 14px; }
@@ -86,7 +92,7 @@ dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
 .photo img { width: 100%; height: 100%; object-fit: cover; }
 .loading::after { content: "Load ho rahi hai..."; }
 
-footer { padding-top: 24px; padding-bottom: calc(var(--bar) + 24px); border-top: 1px solid var(--line); }
+footer { padding-top: 24px; padding-bottom: calc(var(--bar-now, var(--bar)) + 24px); border-top: 1px solid var(--line); }
 footer p { margin-bottom: 8px; }
 
 .order { min-height: 48px; padding: 8px 18px; font: 600 17px/1.25 Mukta, system-ui, sans-serif; color: var(--cream); background: var(--jamun); border: 0; border-radius: 14px; cursor: pointer; }
@@ -116,4 +122,10 @@ footer p { margin-bottom: 8px; }
   .wide-only { display: block; width: 100%; }
   p.wide-only:empty { display: none; }
   footer { padding-bottom: 32px; }
+}
+
+/* Calm version: nothing moves or fades. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+  .choice:active, .order:active { transform: none !important; }
 }

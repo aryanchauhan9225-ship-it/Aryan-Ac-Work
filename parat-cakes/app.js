@@ -14,6 +14,18 @@
   }
 
   var limited = shop.layers.find(function (l) { return l.minKg > shop.sizes[0]; });
+  var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function fade(node, from) {
+    if (!calm.matches) node.animate({ opacity: [from, 1] }, { duration: 160 });
+  }
+  // Changes text only when it is different, so a message does not blink on every tap.
+  function say(node, text) {
+    if (node.textContent === text) return;
+    var first = node.textContent === "";
+    node.textContent = text;
+    if (text) fade(node, first ? 0 : .2);
+  }
+
   var messages = {
     noDate: "Pehle delivery date chuniye",
     layerError: limited ? limited.count + " layers ke liye kam se kam " + limited.minKg + " kg chuniye" : "",
@@ -73,7 +85,7 @@
   function drawCake() {
     var flavour = shop.flavours.find(function (f) { return f.id === order.flavour; });
     var name = logic.cleanName(shop, order.name);
-    $("cake-stage").innerHTML = art.cake({
+    art.show($("cake-stage"), {
       sponge: flavour.sponge, cream: flavour.cream, layers: order.layers, toppings: order.toppings,
       width: shop.sizes.indexOf(order.kg) / Math.max(1, shop.sizes.length - 1),
       label: flavour.name + " cake, " + order.kg + " kg, " + order.layers + " layers, topping: " + toppingNames() +
@@ -93,7 +105,7 @@
     });
   }
 
-  function status(text) { all(".status").forEach(function (node) { node.textContent = text; }); }
+  function status(text) { all(".status").forEach(function (node) { say(node, text); }); }
 
   // Redraws everything from the current order, so cake and summary always match.
   function update() {
@@ -105,7 +117,7 @@
     });
     all("#toppings input").forEach(function (i) { i.checked = order.toppings.indexOf(i.value) > -1; });
     var blocked = shop.layers.find(function (l) { return order.kg < l.minKg; });
-    $("layer-hint").textContent = blocked ? blocked.count + " layers ke liye kam se kam " + blocked.minKg + " kg chuniye" : "";
+    say($("layer-hint"), blocked ? blocked.count + " layers ke liye kam se kam " + blocked.minKg + " kg chuniye" : "");
 
     drawCake();
     rows($("order-list"), [
@@ -115,7 +127,11 @@
       ["Delivery date", order.date ? logic.formatDate(order.date) : messages.noDate]
     ]);
     rows($("price-list"), logic.priceLines(shop, order).map(function (line) { return [line.label, money(line.amount)]; }));
-    all("[data-total]").forEach(function (node) { node.textContent = money(logic.price(shop, order)); });
+    var total = money(logic.price(shop, order));
+    all("[data-total]").forEach(function (node) {
+      if (node.textContent && node.textContent !== total) fade(node, .2);
+      node.textContent = total;
+    });
     status("");
   }
 
@@ -148,21 +164,21 @@
   $("size").addEventListener("change", function (e) {
     order.kg = +e.target.value;
     var layers = logic.fitLayers(shop, order.layers, order.kg);
-    $("layer-change").textContent = layers === order.layers ? "" :
-      order.kg + " kg mein " + layers + " layers tak hi ban sakti hain, isliye " + layers + " kar diya.";
+    say($("layer-change"), layers === order.layers ? "" :
+      order.kg + " kg mein " + layers + " layers tak hi ban sakti hain, isliye " + layers + " kar diya.");
     order.layers = layers;
     update();
   });
   $("layers").addEventListener("change", function (e) {
     order.layers = +e.target.value;
-    $("layer-change").textContent = "";
+    say($("layer-change"), "");
     update();
   });
   $("toppings").addEventListener("change", function (e) {
     var result = logic.toggleTopping(shop, order.toppings, e.target.value);
     order.toppings = result.toppings;
     update();
-    $("topping-hint").textContent = result.refused ? messages.toppingLimit : "";
+    say($("topping-hint"), result.refused ? messages.toppingLimit : "");
   });
 
   var nameInput = $("cake-name"), counter = $("name-count");
@@ -221,7 +237,7 @@
     order.date = problem ? "" : value;
     if (problem) other.value = "";
     update();
-    dateHint.textContent = problem ? dateReason(problem) : "";
+    say(dateHint, problem ? dateReason(problem) : "");
   }
 
   $("dates").addEventListener("change", function (e) {
@@ -244,7 +260,7 @@
       other.value = "";
       buildDates();
       update();
-      dateHint.textContent = dateReason(problem);
+      say(dateHint, dateReason(problem));
       $("date-section").scrollIntoView({ block: "start" });
       document.querySelector("#dates input").focus({ preventScroll: true });
       return;
@@ -256,6 +272,12 @@
     window.open(url, "_blank", "noopener");
   }
   all("button.order").forEach(function (button) { button.addEventListener("click", sendOrder); });
+
+  // The footer leaves room for the bar's real height, including a message in it.
+  var bar = document.querySelector(".bar");
+  new ResizeObserver(function () {
+    document.documentElement.style.setProperty("--bar-now", bar.offsetHeight + "px");
+  }).observe(bar);
 
   buildDates();
   nameInput.value = order.name;
